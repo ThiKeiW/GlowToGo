@@ -28,6 +28,7 @@ export const env = {
     password: requiredAllowEmpty("DB_PASSWORD", ""),
     ssl: optional("DB_SSL", "false") === "true",
     sslCa: optional("DB_SSL_CA", ""),
+    allowPublicKeyRetrieval: optional("DB_ALLOW_PUBLIC_KEY_RETRIEVAL", "false") === "true",
   },
   jwtSecret: required("JWT_SECRET"),
   jwtExpiresIn: optional("JWT_EXPIRES_IN", "1d"),

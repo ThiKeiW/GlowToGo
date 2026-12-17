@@ -5,11 +5,13 @@ import ProductDetail from "./pages/ProductDetail.jsx";
 import AdminLogin from "./pages/AdminLogin.jsx";
 import Admin from "./pages/Admin.jsx";
 import WhatsAppButton from "./components/WhatsAppButton.jsx";
+import Navbar from "./components/Navbar.jsx";
 import { AdminAuthProvider } from "./context/AdminAuthContext.jsx";
 
 export default function App() {
   return (
     <AdminAuthProvider>
+      <Navbar />
       <Routes>
         <Route path="/" element={<Home />} />
         <Route path="/catalogo" element={<Catalog />} />

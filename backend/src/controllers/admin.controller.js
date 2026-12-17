@@ -10,16 +10,16 @@ export async function listBrands(_req, res, next) {
 export async function createBrand(req, res, next) {
   try {
     requiredFields(req.body, ["nombre"]);
-    const { nombre, texto = null, logo_url = null, imagen_url = null } = req.body;
-    const [r] = await pool.query("INSERT INTO marcas (nombre,texto,logo_url,imagen_url) VALUES (?,?,?,?)", [nombre, texto, logo_url, imagen_url]);
+    const { nombre, logo_url = null, imagen_url = null } = req.body;
+    const [r] = await pool.query("INSERT INTO marcas (nombre,logo_url,imagen_url) VALUES (?,?,?)", [nombre, logo_url, imagen_url]);
     ok(res, { id: r.insertId });
   } catch (e) { next(e); }
 }
 export async function updateBrand(req, res, next) {
   try {
     const id = toInt(req.params.id, "id"); requiredFields(req.body, ["nombre"]);
-    const { nombre, texto = null, logo_url = null, imagen_url = null } = req.body;
-    const [r] = await pool.query("UPDATE marcas SET nombre=?,texto=?,logo_url=?,imagen_url=? WHERE id=?", [nombre, texto, logo_url, imagen_url, id]);
+    const { nombre, logo_url = null, imagen_url = null } = req.body;
+    const [r] = await pool.query("UPDATE marcas SET nombre=?,logo_url=?,imagen_url=? WHERE id=?", [nombre, logo_url, imagen_url, id]);
     if (!r.affectedRows) throw httpError(404, "Brand not found");
     ok(res);
   } catch (e) { next(e); }

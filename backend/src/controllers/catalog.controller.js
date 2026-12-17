@@ -5,7 +5,7 @@ import { httpError } from "../middlewares/error.js";
 export async function listBrands(_req, res, next) {
   try {
     const [rows] = await pool.query(
-      "SELECT id, nombre, texto, logo_url, imagen_url FROM marcas ORDER BY nombre"
+      "SELECT id, nombre, logo_url, imagen_url FROM marcas ORDER BY nombre"
     );
     res.json(rows);
   } catch (err) { next(err); }
