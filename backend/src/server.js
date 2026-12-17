@@ -1,0 +1,18 @@
+import "dotenv/config";
+import { pool } from "./config/db.js";
+import { createApp } from "./app.js";
+
+const port = Number(process.env.PORT || 4000);
+const app = createApp();
+
+async function start() {
+  await pool.query("SELECT 1");
+  app.listen(port, () => {
+    console.log(`GlowToGo API listening on port ${port}`);
+  });
+}
+
+start().catch((err) => {
+  console.error("Failed to start server:", err.message);
+  process.exit(1);
+});
