@@ -38,17 +38,19 @@ export default function ProductDetail() {
           <h1>{product.nombre}</h1>
           <p className="price big">S/ {Number(product.precio).toFixed(2)}</p>
           <p>{product.descripcion}</p>
-          <div className="variants">
-            <p className="label">Color / variante</p>
-            <div className="variant-list">
-              {product.variantes?.map((v) => (
-                <button key={v.id} className={`chip ${v.id === selected ? "active" : ""}`} onClick={() => setSelected(v.id)}>
-                  {v.color}
-                </button>
-              ))}
+          {(product.variantes?.length || 0) > 1 && (
+            <div className="variants">
+              <p className="label">Color / variante</p>
+              <div className="variant-list">
+                {product.variantes.map((v) => (
+                  <button key={v.id} className={`chip ${v.id === selected ? "active" : ""}`} onClick={() => setSelected(v.id)}>
+                    {v.color}
+                  </button>
+                ))}
+              </div>
             </div>
-          </div>
-          <p className="stock">{variant && Number(variant.stock) > 0 ? `Disponible (${variant.stock})` : "Agotado"}</p>
+          )}
+          <p className="availability">{variant?.disponible ? "Disponible" : "No disponible"}</p>
         </div>
       </div>
     </main>

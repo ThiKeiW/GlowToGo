@@ -43,7 +43,7 @@ export async function listProducts(req, res, next) {
              p.tipo_id, t.nombre AS tipo_nombre,
              (SELECT i.url FROM variantes v JOIN imagenes i ON i.variante_id = v.id
               WHERE v.producto_id = p.id AND v.activo = 1 ORDER BY v.id, i.orden, i.id LIMIT 1) AS imagen_url,
-             (SELECT COALESCE(SUM(v.stock),0) FROM variantes v WHERE v.producto_id = p.id AND v.activo = 1) AS stock_total
+              (SELECT CASE WHEN EXISTS (SELECT 1 FROM variantes v WHERE v.producto_id = p.id AND v.activo = 1 AND v.disponible = 1) THEN 1 ELSE 0 END) AS disponible
       FROM productos p
       JOIN marcas m ON m.id = p.marca_id
       JOIN tipos t ON t.id = p.tipo_id
@@ -73,7 +73,7 @@ export async function getProduct(req, res, next) {
     if (!product) throw httpError(404, "Product not found");
 
     const [variants] = await pool.query(
-      "SELECT id, color, stock, activo FROM variantes WHERE producto_id = ? AND activo = 1 ORDER BY id",
+      "SELECT id, color, disponible, activo FROM variantes WHERE producto_id = ? AND activo = 1 ORDER BY id",
       [id]
     );
     const variantIds = variants.map((v) => v.id);
@@ -87,6 +87,7 @@ export async function getProduct(req, res, next) {
     }
     const variantes = variants.map((v) => ({
       ...v,
+      disponible: Boolean(v.disponible),
       imagenes: images.filter((i) => i.variante_id === v.id),
     }));
 

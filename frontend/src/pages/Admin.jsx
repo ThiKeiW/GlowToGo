@@ -4,7 +4,7 @@ import { useAdminAuth } from "../context/AdminAuthContext.jsx";
 import { api } from "../api/client.js";
 
 const emptyProduct = { nombre: "", descripcion: "", precio: "", marca_id: "", tipo_id: "", activo: 1 };
-const emptyVariant = { color: "Unico", stock: 0, imageUrl: "" };
+const emptyVariant = { color: "Unico", disponible: 1, imageUrl: "" };
 const emptyBrand = { nombre: "", logo_url: "", imagen_url: "" };
 
 function Modal({ title, children, onClose }) {
@@ -60,13 +60,13 @@ export default function Admin() {
       const payload = { ...form, precio: Number(form.precio), marca_id: Number(form.marca_id), tipo_id: Number(form.tipo_id) };
       if (editingId) {
         await api.put(`/admin/products/${editingId}`, payload);
-        await Promise.all(variants.map((v) => saveVariantStock(v)));
+        await Promise.all(variants.map((v) => saveVariantUpdate(v)));
         await loadAll();
         resetForm();
         setMsg("Producto actualizado.");
       } else {
         const r = await api.post("/admin/products", payload);
-        const vr = await api.post(`/admin/products/${r.id}/variants`, { color: variantForm.color || "Unico", stock: Number(variantForm.stock || 0), activo: 1 });
+        const vr = await api.post(`/admin/products/${r.id}/variants`, { color: variantForm.color || "Unico", disponible: Number(variantForm.disponible), activo: 1 });
         if (variantForm.imageUrl.trim()) {
           await api.post(`/admin/variants/${vr.id}/images`, { url: variantForm.imageUrl.trim(), orden: 0 });
         }
@@ -101,7 +101,7 @@ export default function Admin() {
   async function saveVariant(e) {
     e.preventDefault(); if (!editingId) return;
     try {
-      await api.post(`/admin/products/${editingId}/variants`, { color: variantForm.color || "Unico", stock: Number(variantForm.stock || 0), activo: 1 });
+      await api.post(`/admin/products/${editingId}/variants`, { color: variantForm.color || "Unico", disponible: Number(variantForm.disponible), activo: 1 });
       setVariantForm(emptyVariant);
       await loadVariants(editingId);
     } catch (err) { setMsg(err.message); }
@@ -115,8 +115,8 @@ export default function Admin() {
     });
   }
 
-  async function saveVariantStock(v) {
-    await api.put(`/admin/variants/${v.id}`, { color: v.color, stock: Number(v.stock), activo: v.activo ? 1 : 0 });
+  async function saveVariantUpdate(v) {
+    await api.put(`/admin/variants/${v.id}`, { color: v.color, disponible: Number(v.disponible), activo: v.activo ? 1 : 0 });
   }
 
   function openImageModal(variantId) { setImageUrl(""); setImageModal({ variantId }); }
@@ -192,8 +192,10 @@ export default function Admin() {
             <div className="full variant-box">
               <p className="label">Variante inicial (obligatoria)</p>
               <div className="grid2">
-                <label>Color / variante<input value={variantForm.color} onChange={(e)=>setVariantForm({...variantForm,color:e.target.value})} placeholder="Ej: Rosa Nude o Unico" required /></label>
-                <label>Stock<input type="number" min="0" value={variantForm.stock} onChange={(e)=>setVariantForm({...variantForm,stock:e.target.value})} /></label>
+                <label>Nombre de variante<input value={variantForm.color} onChange={(e)=>setVariantForm({...variantForm,color:e.target.value})} placeholder="Ej: Rosa Nude o Unico" required /></label>
+                <label>Disponibilidad<select value={variantForm.disponible} onChange={(e)=>setVariantForm({...variantForm,disponible:Number(e.target.value)})}>
+                  <option value={1}>Disponible</option><option value={0}>No disponible</option>
+                </select></label>
                 <label className="full">URL de imagen (principal)<input value={variantForm.imageUrl} onChange={(e)=>setVariantForm({...variantForm,imageUrl:e.target.value})} placeholder="https://..." required /></label>
               </div>
               <p className="muted small">La primera imagen se usa como portada en el catalogo.</p>
@@ -209,19 +211,24 @@ export default function Admin() {
 
       {editingId && (
         <section className="card">
-          <h2>Variantes / stock / imagenes</h2>
+          <h2>Variantes / disponibilidad / imagenes</h2>
           <form className="row gap" onSubmit={saveVariant}>
-            <input placeholder="Color (o 'Unico')" value={variantForm.color} onChange={(e)=>setVariantForm({...variantForm,color:e.target.value})} required />
-            <input type="number" min="0" placeholder="Stock" value={variantForm.stock} onChange={(e)=>setVariantForm({...variantForm,stock:e.target.value})} />
+            <input placeholder="Nombre de variante (ej: Unico)" value={variantForm.color} onChange={(e)=>setVariantForm({...variantForm,color:e.target.value})} required />
+            <select value={variantForm.disponible} onChange={(e)=>setVariantForm({...variantForm,disponible:Number(e.target.value)})}>
+              <option value={1}>Disponible</option><option value={0}>No disponible</option>
+            </select>
             <button className="btn" type="submit">Agregar variante</button>
           </form>
+          <p className="muted small">Puedes renombrar la variante original (por ejemplo, “Unico”) cuando agregues otras. Guarda con “Guardar cambios”.</p>
           <div className="variant-admin-list">
             {variants.map((v) => (
               <div key={v.id} className="variant-admin">
                 <div className="row gap">
-                  <strong>{v.color}</strong>
-                  <label className="inline-stock">Stock
-                    <input type="number" min="0" value={v.stock} onChange={(e)=>setVariants(variants.map(x=>x.id===v.id?{...x,stock:Number(e.target.value)}:x))} style={{width:100}} />
+                  <input className="variant-name-input" value={v.color} onChange={(e)=>setVariants(variants.map(x=>x.id===v.id?{...x,color:e.target.value}:x))} placeholder="Nombre de variante" />
+                  <label className="inline-availability">Disponibilidad
+                    <select value={v.disponible ? 1 : 0} onChange={(e)=>setVariants(variants.map(x=>x.id===v.id?{...x,disponible:Number(e.target.value)}:x))}>
+                      <option value={1}>Disponible</option><option value={0}>No disponible</option>
+                    </select>
                   </label>
                   <button className="btn ghost" type="button" onClick={()=>openImageModal(v.id)}>+ Imagen URL</button>
                   <button className="btn danger" type="button" onClick={()=>askRemoveVariant(v)}>Eliminar</button>
@@ -246,11 +253,11 @@ export default function Admin() {
         <h2>Productos</h2>
         <div className="table-wrap">
           <table>
-            <thead><tr><th>Nombre</th><th>Marca</th><th>Tipo</th><th>Precio</th><th>Stock</th><th></th></tr></thead>
+            <thead><tr><th>Nombre</th><th>Marca</th><th>Tipo</th><th>Precio</th><th>Disponible</th><th></th></tr></thead>
             <tbody>
               {products.map((p) => (
                 <tr key={p.id}>
-                  <td>{p.nombre}</td><td>{p.marca_nombre}</td><td>{p.tipo_nombre}</td><td>S/ {Number(p.precio).toFixed(2)}</td><td>{p.stock_total}</td>
+                  <td>{p.nombre}</td><td>{p.marca_nombre}</td><td>{p.tipo_nombre}</td><td>S/ {Number(p.precio).toFixed(2)}</td><td>{Number(p.disponible) === 1 ? "Disponible" : "No disponible"}</td>
                   <td className="row gap">
                     <button className="btn ghost" type="button" onClick={()=>editProduct(p)}>Editar</button>
                     <button className="btn danger" type="button" onClick={()=>askRemoveProduct(p)}>Borrar</button>

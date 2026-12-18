@@ -3,6 +3,7 @@
 -- SOLO para probar funcionalidades en entorno local/desarrollo.
 -- NO ejecutar en produccion.
 -- Requiere haber ejecutado antes: schema.sql y seed.sql
+-- Si tu BD ya tenia el campo stock, ejecuta antes: migrate_stock_to_disponible.sql
 -- ============================================================
 USE glowtogo;
 START TRANSACTION;
@@ -67,29 +68,29 @@ SET @p_serum = (SELECT id FROM productos WHERE nombre='Serum Hidratante Lumi' AN
 SET @p_limpiador = (SELECT id FROM productos WHERE nombre='Limpiador Facial Fresh' AND marca_id=@marca_lumiskin LIMIT 1);
 SET @p_neceser = (SELECT id FROM productos WHERE nombre='Neceser Glow' AND marca_id=@marca_aura LIMIT 1);
 
--- Variantes (colores / unico)
-INSERT INTO variantes (producto_id, color, stock, activo)
-SELECT @p_labial, 'Rosa Nude', 12, 1 WHERE NOT EXISTS (SELECT 1 FROM variantes WHERE producto_id=@p_labial AND color='Rosa Nude');
-INSERT INTO variantes (producto_id, color, stock, activo)
-SELECT @p_labial, 'Rojo Cereza', 8, 1 WHERE NOT EXISTS (SELECT 1 FROM variantes WHERE producto_id=@p_labial AND color='Rojo Cereza');
-INSERT INTO variantes (producto_id, color, stock, activo)
+-- Variantes (colores / unico; disponible = 1 o 0)
+INSERT INTO variantes (producto_id, color, disponible, activo)
+SELECT @p_labial, 'Rosa Nude', 1, 1 WHERE NOT EXISTS (SELECT 1 FROM variantes WHERE producto_id=@p_labial AND color='Rosa Nude');
+INSERT INTO variantes (producto_id, color, disponible, activo)
+SELECT @p_labial, 'Rojo Cereza', 1, 1 WHERE NOT EXISTS (SELECT 1 FROM variantes WHERE producto_id=@p_labial AND color='Rojo Cereza');
+INSERT INTO variantes (producto_id, color, disponible, activo)
 SELECT @p_labial, 'Malva', 0, 1 WHERE NOT EXISTS (SELECT 1 FROM variantes WHERE producto_id=@p_labial AND color='Malva');
 
-INSERT INTO variantes (producto_id, color, stock, activo)
-SELECT @p_rubor, 'Durazno', 10, 1 WHERE NOT EXISTS (SELECT 1 FROM variantes WHERE producto_id=@p_rubor AND color='Durazno');
-INSERT INTO variantes (producto_id, color, stock, activo)
-SELECT @p_rubor, 'Pink', 5, 1 WHERE NOT EXISTS (SELECT 1 FROM variantes WHERE producto_id=@p_rubor AND color='Pink');
+INSERT INTO variantes (producto_id, color, disponible, activo)
+SELECT @p_rubor, 'Durazno', 1, 1 WHERE NOT EXISTS (SELECT 1 FROM variantes WHERE producto_id=@p_rubor AND color='Durazno');
+INSERT INTO variantes (producto_id, color, disponible, activo)
+SELECT @p_rubor, 'Pink', 1, 1 WHERE NOT EXISTS (SELECT 1 FROM variantes WHERE producto_id=@p_rubor AND color='Pink');
 
-INSERT INTO variantes (producto_id, color, stock, activo)
-SELECT @p_serum, 'Unico', 15, 1 WHERE NOT EXISTS (SELECT 1 FROM variantes WHERE producto_id=@p_serum AND color='Unico');
+INSERT INTO variantes (producto_id, color, disponible, activo)
+SELECT @p_serum, 'Unico', 1, 1 WHERE NOT EXISTS (SELECT 1 FROM variantes WHERE producto_id=@p_serum AND color='Unico');
 
-INSERT INTO variantes (producto_id, color, stock, activo)
-SELECT @p_limpiador, 'Unico', 7, 1 WHERE NOT EXISTS (SELECT 1 FROM variantes WHERE producto_id=@p_limpiador AND color='Unico');
+INSERT INTO variantes (producto_id, color, disponible, activo)
+SELECT @p_limpiador, 'Unico', 1, 1 WHERE NOT EXISTS (SELECT 1 FROM variantes WHERE producto_id=@p_limpiador AND color='Unico');
 
-INSERT INTO variantes (producto_id, color, stock, activo)
-SELECT @p_neceser, 'Rosa', 9, 1 WHERE NOT EXISTS (SELECT 1 FROM variantes WHERE producto_id=@p_neceser AND color='Rosa');
-INSERT INTO variantes (producto_id, color, stock, activo)
-SELECT @p_neceser, 'Beige', 4, 1 WHERE NOT EXISTS (SELECT 1 FROM variantes WHERE producto_id=@p_neceser AND color='Beige');
+INSERT INTO variantes (producto_id, color, disponible, activo)
+SELECT @p_neceser, 'Rosa', 1, 1 WHERE NOT EXISTS (SELECT 1 FROM variantes WHERE producto_id=@p_neceser AND color='Rosa');
+INSERT INTO variantes (producto_id, color, disponible, activo)
+SELECT @p_neceser, 'Beige', 1, 1 WHERE NOT EXISTS (SELECT 1 FROM variantes WHERE producto_id=@p_neceser AND color='Beige');
 
 -- IDs variantes
 SET @v_labial_rosa = (SELECT id FROM variantes WHERE producto_id=@p_labial AND color='Rosa Nude' LIMIT 1);

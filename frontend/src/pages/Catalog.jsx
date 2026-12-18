@@ -35,9 +35,7 @@ export default function Catalog() {
 
   return (
     <main className="page">
-      <header className="page-head">
-        <div><p className="eyebrow"><Link to="/">Inicio</Link></p><h1>Catalogo</h1></div>
-      </header>
+      <div className="page-head" />
       <div className="filters">
         <input placeholder="Buscar producto..." value={search} onChange={(e) => { setSearch(e.target.value); update("search", e.target.value); }} />
         <select value={marcaId} onChange={(e) => update("marcaId", e.target.value)}>
@@ -57,7 +55,7 @@ export default function Catalog() {
               <p className="muted small">{p.marca_nombre} · {p.tipo_nombre}</p>
               <h3>{p.nombre}</h3>
               <p className="price">S/ {Number(p.precio).toFixed(2)}</p>
-              <p className="small">{Number(p.stock_total) > 0 ? "Disponible" : "Agotado"}</p>
+              <p className="small">{Number(p.disponible) === 1 ? "Disponible" : "No disponible"}</p>
             </div>
           </Link>
         ))}

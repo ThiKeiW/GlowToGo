@@ -1,6 +1,6 @@
 import { pool } from "../config/db.js";
 import { httpError } from "../middlewares/error.js";
-import { requiredFields, toInt, toPositiveInt } from "../validators/common.js";
+import { requiredFields, toBool, toInt, toPositiveInt } from "../validators/common.js";
 
 function ok(res, data = { ok: true }) { return res.json(data); }
 
@@ -49,7 +49,7 @@ export async function listProducts(_req, res, next) {
   try {
     const [rows] = await pool.query(
       `SELECT p.*, m.nombre AS marca_nombre, t.nombre AS tipo_nombre,
-        (SELECT COALESCE(SUM(stock),0) FROM variantes v WHERE v.producto_id=p.id) AS stock_total
+        (SELECT CASE WHEN EXISTS (SELECT 1 FROM variantes v WHERE v.producto_id=p.id AND v.disponible=1) THEN 1 ELSE 0 END) AS disponible
        FROM productos p JOIN marcas m ON m.id=p.marca_id JOIN tipos t ON t.id=p.tipo_id
        ORDER BY p.created_at DESC, p.id DESC`);
     res.json(rows);
@@ -99,16 +99,16 @@ export async function listVariants(req, res, next) {
 export async function createVariant(req, res, next) {
   try {
     const productId = toInt(req.params.id, "id"); requiredFields(req.body, ["color"]);
-    const { color, stock = 0, activo = 1 } = req.body;
-    const [r] = await pool.query("INSERT INTO variantes (producto_id,color,stock,activo) VALUES (?,?,?,?)", [productId, color, toPositiveInt(stock, "stock"), activo ? 1 : 0]);
+    const { color, disponible = 1, activo = 1 } = req.body;
+    const [r] = await pool.query("INSERT INTO variantes (producto_id,color,disponible,activo) VALUES (?,?,?,?)", [productId, color, toBool(disponible), toBool(activo)]);
     ok(res, { id: r.insertId });
   } catch (e) { next(e); }
 }
 export async function updateVariant(req, res, next) {
   try {
     const id = toInt(req.params.id, "id"); requiredFields(req.body, ["color"]);
-    const { color, stock = 0, activo = 1 } = req.body;
-    const [r] = await pool.query("UPDATE variantes SET color=?,stock=?,activo=? WHERE id=?", [color, toPositiveInt(stock, "stock"), activo ? 1 : 0, id]);
+    const { color, disponible = 1, activo = 1 } = req.body;
+    const [r] = await pool.query("UPDATE variantes SET color=?,disponible=?,activo=? WHERE id=?", [color, toBool(disponible), toBool(activo), id]);
     if (!r.affectedRows) throw httpError(404, "Variant not found");
     ok(res);
   } catch (e) { next(e); }

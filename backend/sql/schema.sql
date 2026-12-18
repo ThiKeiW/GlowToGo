@@ -44,7 +44,7 @@ CREATE TABLE IF NOT EXISTS variantes (
   id INT AUTO_INCREMENT PRIMARY KEY,
   producto_id INT NOT NULL,
   color VARCHAR(80) NOT NULL,
-  stock INT NOT NULL DEFAULT 0,
+  disponible BOOLEAN NOT NULL DEFAULT TRUE,
   activo BOOLEAN NOT NULL DEFAULT TRUE,
   CONSTRAINT fk_variantes_producto FOREIGN KEY (producto_id) REFERENCES productos(id) ON DELETE CASCADE,
   INDEX idx_variantes_producto (producto_id)

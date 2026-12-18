@@ -1,49 +1,37 @@
-﻿import { useEffect, useState, useRef } from "react";
+﻿import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { api } from "../api/client.js";
 
 const placeholder = import.meta.env.VITE_PLACEHOLDER_IMAGE || "/images/product-placeholder.svg";
-const GAP = 18;
-
-function perViewFor(w) { return w >= 900 ? 3 : w >= 600 ? 2 : 1; }
 
 export default function Home() {
   const [brands, setBrands] = useState([]);
-  const [perView, setPerView] = useState(3);
-  const [page, setPage] = useState(0);
+  const [canPrev, setCanPrev] = useState(false);
+  const [canNext, setCanNext] = useState(true);
   const trackRef = useRef(null);
 
   useEffect(() => { api.get("/brands").then(setBrands).catch(() => setBrands([])); }, []);
 
   useEffect(() => {
-    const onResize = () => {
-      const pv = perViewFor(window.innerWidth);
-      setPerView(pv);
-      setPage(0);
-      trackRef.current?.scrollTo({ left: 0 });
+    const track = trackRef.current;
+    if (!track) return;
+    const updateNav = () => {
+      setCanPrev(track.scrollLeft > 2);
+      setCanNext(track.scrollLeft < track.scrollWidth - track.clientWidth - 2);
     };
-    onResize();
-    window.addEventListener("resize", onResize);
-    return () => window.removeEventListener("resize", onResize);
-  }, []);
+    updateNav();
+    track.addEventListener("scroll", updateNav, { passive: true });
+    window.addEventListener("resize", updateNav);
+    return () => {
+      track.removeEventListener("scroll", updateNav);
+      window.removeEventListener("resize", updateNav);
+    };
+  }, [brands]);
 
-  const pages = Math.max(1, Math.ceil(brands.length / perView));
-
-  function scrollToPage(i) {
+  function move(dir) {
     const track = trackRef.current;
     if (!track) return;
-    const target = Math.min(Math.max(i, 0), pages - 1);
-    const cardW = (track.clientWidth - GAP * (perView - 1)) / perView;
-    track.scrollTo({ left: target * perView * (cardW + GAP), behavior: "smooth" });
-    setPage(target);
-  }
-
-  function onScroll() {
-    const track = trackRef.current;
-    if (!track) return;
-    const cardW = (track.clientWidth - GAP * (perView - 1)) / perView;
-    const idx = Math.round(track.scrollLeft / (cardW + GAP) / perView);
-    setPage(Math.min(Math.max(idx, 0), pages - 1));
+    track.scrollBy({ left: dir * track.clientWidth, behavior: "smooth" });
   }
 
   return (
@@ -58,10 +46,10 @@ export default function Home() {
         <h2>Marcas</h2>
         {brands.length ? (
           <div className="brand-carousel">
-            <button type="button" className="brand-nav prev" onClick={() => scrollToPage(page - 1)} disabled={page <= 0} aria-label="Marcas anteriores">
+            <button type="button" className="brand-nav prev" onClick={() => move(-1)} disabled={!canPrev} aria-label="Marcas anteriores">
               <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M15 18l-6-6 6-6" /></svg>
             </button>
-            <div className="brand-track" ref={trackRef} onScroll={onScroll}>
+            <div className="brand-track" ref={trackRef}>
               {brands.map((b) => (
                 <div key={b.id} className="brand-slide">
                   <div className="brand-logo-top">
@@ -78,7 +66,7 @@ export default function Home() {
                 </div>
               ))}
             </div>
-            <button type="button" className="brand-nav next" onClick={() => scrollToPage(page + 1)} disabled={page >= pages - 1} aria-label="Marcas siguientes">
+            <button type="button" className="brand-nav next" onClick={() => move(1)} disabled={!canNext} aria-label="Marcas siguientes">
               <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M9 6l6 6-6 6" /></svg>
             </button>
           </div>

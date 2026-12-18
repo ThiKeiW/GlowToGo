@@ -19,3 +19,7 @@ export function toPositiveInt(value, name) {
   if (n < 0) throw httpError(400, `Invalid value: ${name}`);
   return n;
 }
+
+export function toBool(value) {
+  return value === true || value === 1 || value === "1" ? 1 : 0;
+}
