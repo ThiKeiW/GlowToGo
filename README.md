@@ -13,7 +13,7 @@ Catalogo web para GlowToGo (cosmeticos, maquillaje y accesorios).
    - `backend/.env.example` -> `backend/.env`
    - `frontend/.env.example` -> `frontend/.env`
 2. Ajustar credenciales de MySQL/Azure y secretos.
-3. Si una BD existente aun usa `variantes.stock`, ejecutar `backend/sql/migrate_stock_to_disponible.sql`.
+3. Si se cargaron datos de prueba en local, ejecutar `backend/sql/cleanup_placeholders.sql`.
 
 ## Hosting objetivo (Azure, plan estudiante)
 - Frontend: Azure Static Web Apps (Free)
@@ -24,3 +24,4 @@ Catalogo web para GlowToGo (cosmeticos, maquillaje y accesorios).
 - MVP de imagenes: URLs de referencia (Cloudinary queda preparado para fase posterior).
 - El acceso admin existe solo en `/admin` y se valida en backend.
 - La disponibilidad es por variante (`disponible`: 1/0); el campo `stock` no se usa.
+- Scripts SQL: `schema.sql` (estructura), `seed.sql` (admin/tipos) y `cleanup_placeholders.sql` (limpieza local).
