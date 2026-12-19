@@ -1,7 +1,8 @@
 -- Seed inicial GlowToGo
 -- Admin por defecto (usuario: adminGlowtGo). Password se almacena como hash bcrypt.
+-- Antes de produccion, reemplazar password_hash con: npm run hash:admin <clave-segura>
 INSERT INTO administradores (usuario, password_hash)
-VALUES ('adminGlowtGo', '$2b$10$uMhSPuqvq9NRAws/ovyNbOzHuTHd.xdpTuPS6It4j5WObv8uZ2weG')
+VALUES ('adminGlowtGo', '')
 ON DUPLICATE KEY UPDATE usuario = VALUES(usuario);
 
 INSERT INTO tipos (nombre) VALUES ('Maquillaje'), ('Skincare'), ('Accesorios'), ('Body mist')

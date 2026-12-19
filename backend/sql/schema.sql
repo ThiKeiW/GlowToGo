@@ -1,5 +1,5 @@
 -- GlowToGo schema (MySQL)
-CREATE DATABASE glowtogo;
+CREATE DATABASE IF NOT EXISTS glowtogo;
 USE glowtogo;
 
 CREATE TABLE IF NOT EXISTS administradores (
