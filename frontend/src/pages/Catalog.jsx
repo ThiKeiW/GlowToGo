@@ -26,10 +26,10 @@ export default function Catalog() {
     api.get(`/products?${q.toString()}`).then(setData).catch(() => setData({ items: [], page: 1, totalPages: 1, total: 0 }));
   }, [search, marcaId, tipoId, page]);
 
-  function update(key, value) {
+  function update(key, value, resetPage = true) {
     const next = new URLSearchParams(params);
     if (value) next.set(key, value); else next.delete(key);
-    next.set("page", "1");
+    if (resetPage) next.set("page", "1");
     setParams(next);
   }
 
@@ -62,9 +62,9 @@ export default function Catalog() {
       </div>
       {!data.items.length && <p className="muted">No se encontraron productos.</p>}
       <div className="pager">
-        <button disabled={page <= 1} onClick={() => update("page", String(page - 1))}>Anterior</button>
-        <span>Pagina {data.page} de {data.totalPages || 1}</span>
-        <button disabled={page >= (data.totalPages || 1)} onClick={() => update("page", String(page + 1))}>Siguiente</button>
+        <button disabled={page <= 1} onClick={() => update("page", String(page - 1), false)}>Anterior</button>
+        <span>Pagina {page} de {data.totalPages || 1}</span>
+        <button disabled={page >= (data.totalPages || 1)} onClick={() => update("page", String(page + 1), false)}>Siguiente</button>
       </div>
     </main>
   );

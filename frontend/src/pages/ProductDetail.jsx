@@ -8,11 +8,12 @@ export default function ProductDetail() {
   const { id } = useParams();
   const [product, setProduct] = useState(null);
   const [selected, setSelected] = useState(null);
+  const [selectedImage, setSelectedImage] = useState(0);
   const [error, setError] = useState("");
 
   useEffect(() => {
     api.get(`/products/${id}`)
-      .then((p) => { setProduct(p); setSelected(p.variantes?.[0]?.id || null); })
+      .then((p) => { setProduct(p); setSelected(p.variantes?.[0]?.id || null); setSelectedImage(0); })
       .catch((e) => setError(e.message));
   }, [id]);
 
@@ -21,7 +22,8 @@ export default function ProductDetail() {
 
   const variant = product.variantes?.find((v) => v.id === selected) || product.variantes?.[0];
   const images = variant?.imagenes?.length ? variant.imagenes : [];
-  const main = images[0]?.url || placeholder;
+  const activeImage = Math.min(selectedImage, Math.max(images.length - 1, 0));
+  const main = images[activeImage]?.url || placeholder;
 
   return (
     <main className="page">
@@ -30,7 +32,17 @@ export default function ProductDetail() {
         <div className="gallery">
           <img className="main-img" src={main} alt={product.nombre} onError={(e) => { e.currentTarget.src = placeholder; }} />
           <div className="thumbs">
-            {images.map((img) => <img key={img.id} src={img.url} alt="" loading="lazy" onError={(e) => { e.currentTarget.src = placeholder; }} />)}
+            {images.map((img, index) => (
+              <button
+                key={img.id}
+                type="button"
+                className={`thumb ${index === activeImage ? "active" : ""}`}
+                onClick={() => setSelectedImage(index)}
+                aria-label={`Ver imagen ${index + 1}`}
+              >
+                <img src={img.url} alt="" loading="lazy" onError={(e) => { e.currentTarget.src = placeholder; }} />
+              </button>
+            ))}
           </div>
         </div>
         <div className="detail-info">
@@ -43,7 +55,7 @@ export default function ProductDetail() {
               <p className="label">Color / variante</p>
               <div className="variant-list">
                 {product.variantes.map((v) => (
-                  <button key={v.id} className={`chip ${v.id === selected ? "active" : ""}`} onClick={() => setSelected(v.id)}>
+                  <button key={v.id} className={`chip ${v.id === selected ? "active" : ""}`} onClick={() => { setSelected(v.id); setSelectedImage(0); }}>
                     {v.color}
                   </button>
                 ))}
