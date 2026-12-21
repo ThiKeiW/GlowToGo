@@ -48,7 +48,14 @@ export default function ProductDetail() {
         <div className="detail-info">
           <p className="muted">{product.marca_nombre} · {product.tipo_nombre}</p>
           <h1>{product.nombre}</h1>
-          <p className="price big">S/ {Number(product.precio).toFixed(2)}</p>
+          {Number(product.precio_oferta) > 0 ? (
+            <>
+              <p className="price original">S/ {Number(product.precio).toFixed(2)}</p>
+              <p className="price offer">S/ {Number(product.precio_oferta).toFixed(2)}</p>
+            </>
+          ) : (
+            <p className="price big">S/ {Number(product.precio).toFixed(2)}</p>
+          )}
           <p>{product.descripcion}</p>
           {(product.variantes?.length || 0) > 1 && (
             <div className="variants">

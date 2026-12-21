@@ -4,7 +4,7 @@ import { useAdminAuth } from "../context/AdminAuthContext.jsx";
 import { useCatalog } from "../context/CatalogContext.jsx";
 import { api } from "../api/client.js";
 
-const emptyProduct = { nombre: "", descripcion: "", precio: "", marca_id: "", tipo_id: "", activo: 1 };
+const emptyProduct = { nombre: "", descripcion: "", precio: "", precio_oferta: "", marca_id: "", tipo_id: "", activo: 1 };
 const emptyVariant = { color: "Unico", disponible: 1, imageUrl: "" };
 const emptyBrand = { nombre: "", logo_url: "", imagen_url: "" };
 
@@ -60,7 +60,7 @@ export default function Admin() {
   async function saveProduct(e) {
     e.preventDefault(); setMsg("");
     try {
-      const payload = { ...form, precio: Number(form.precio), marca_id: Number(form.marca_id), tipo_id: Number(form.tipo_id) };
+      const payload = { ...form, precio: Number(form.precio), precio_oferta: form.precio_oferta === "" ? null : Number(form.precio_oferta), marca_id: Number(form.marca_id), tipo_id: Number(form.tipo_id) };
       if (editingId) {
         await api.put(`/admin/products/${editingId}`, payload);
         await Promise.all(variants.map((v) => saveVariantUpdate(v)));
@@ -83,7 +83,7 @@ export default function Admin() {
   function editProduct(p) {
     setMsg("");
     setEditingId(p.id);
-    setForm({ nombre: p.nombre, descripcion: p.descripcion || "", precio: p.precio, marca_id: p.marca_id, tipo_id: p.tipo_id, activo: p.activo });
+    setForm({ nombre: p.nombre, descripcion: p.descripcion || "", precio: p.precio, precio_oferta: p.precio_oferta ?? "", marca_id: p.marca_id, tipo_id: p.tipo_id, activo: p.activo });
     setVariantForm(emptyVariant);
     loadVariants(p.id).catch((e) => setMsg(e.message));
   }
@@ -236,6 +236,7 @@ export default function Admin() {
             <form className="form grid2" onSubmit={saveProduct}>
               <label>Nombre<input value={form.nombre} onChange={(e)=>setForm({...form,nombre:e.target.value})} required /></label>
               <label>Precio<input type="number" step="0.01" min="0" value={form.precio} onChange={(e)=>setForm({...form,precio:e.target.value})} required /></label>
+              <label>Precio de oferta (opcional)<input type="number" step="0.01" min="0" value={form.precio_oferta} onChange={(e)=>setForm({...form,precio_oferta:e.target.value})} placeholder="Solo si esta en oferta" /></label>
               <label>Marca<select value={form.marca_id} onChange={(e)=>setForm({...form,marca_id:e.target.value})} required>
                 <option value="">Seleccionar</option>{brands.map(b=><option key={b.id} value={b.id}>{b.nombre}</option>)}
               </select></label>
@@ -309,11 +310,11 @@ export default function Admin() {
             <h2>Productos</h2>
             <div className="table-wrap">
               <table>
-                <thead><tr><th>Nombre</th><th>Marca</th><th>Tipo</th><th>Precio</th><th>Disponible</th><th></th></tr></thead>
+                <thead><tr><th>Nombre</th><th>Marca</th><th>Tipo</th><th>Precio</th><th>Oferta</th><th>Disponible</th><th></th></tr></thead>
                 <tbody>
                   {products.map((p) => (
                     <tr key={p.id}>
-                      <td>{p.nombre}</td><td>{p.marca_nombre}</td><td>{p.tipo_nombre}</td><td>S/ {Number(p.precio).toFixed(2)}</td><td>{Number(p.disponible) === 1 ? "Disponible" : "No disponible"}</td>
+                      <td>{p.nombre}</td><td>{p.marca_nombre}</td><td>{p.tipo_nombre}</td><td>S/ {Number(p.precio).toFixed(2)}</td><td>{p.precio_oferta ? `S/ ${Number(p.precio_oferta).toFixed(2)}` : "-"}</td><td>{Number(p.disponible) === 1 ? "Disponible" : "No disponible"}</td>
                       <td className="row gap">
                         <button className="btn ghost" type="button" onClick={()=>editProduct(p)}>Editar</button>
                         <button className="btn danger" type="button" onClick={()=>askRemoveProduct(p)}>Borrar</button>

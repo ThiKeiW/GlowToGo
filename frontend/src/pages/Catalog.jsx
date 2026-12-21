@@ -59,7 +59,14 @@ export default function Catalog() {
             <div className="card-body">
               <p className="muted small">{p.marca_nombre} · {p.tipo_nombre}</p>
               <h3>{p.nombre}</h3>
-              <p className="price">S/ {Number(p.precio).toFixed(2)}</p>
+              {Number(p.precio_oferta) > 0 ? (
+                <>
+                  <p className="price original">S/ {Number(p.precio).toFixed(2)}</p>
+                  <p className="price offer">S/ {Number(p.precio_oferta).toFixed(2)}</p>
+                </>
+              ) : (
+                <p className="price">S/ {Number(p.precio).toFixed(2)}</p>
+              )}
               <p className="small">{Number(p.disponible) === 1 ? "Disponible" : "No disponible"}</p>
             </div>
           </Link>

@@ -5,6 +5,14 @@ import { bumpCatalogVersion, clearCatalogCache, invalidateCatalog } from "../ser
 
 function ok(res, data = { ok: true }) { return res.json(data); }
 
+function toOfferPrice(value) {
+  if (value === undefined || value === null || value === "") return null;
+  const n = Number(value);
+  if (!Number.isFinite(n) || n < 0) throw httpError(400, "Invalid field: precio_oferta");
+  return n;
+}
+
+
 export async function listBrands(_req, res, next) {
   try { const [rows] = await pool.query("SELECT * FROM marcas ORDER BY nombre"); res.json(rows); } catch (e) { next(e); }
 }
@@ -61,10 +69,10 @@ export async function listProducts(_req, res, next) {
 export async function createProduct(req, res, next) {
   try {
     requiredFields(req.body, ["nombre", "precio", "marca_id", "tipo_id"]);
-    const { nombre, descripcion = null, precio, marca_id, tipo_id, activo = 1 } = req.body;
+    const { nombre, descripcion = null, precio, precio_oferta, marca_id, tipo_id, activo = 1 } = req.body;
     const [r] = await pool.query(
-      "INSERT INTO productos (nombre,descripcion,precio,marca_id,tipo_id,activo) VALUES (?,?,?,?,?,?)",
-      [nombre, descripcion, Number(precio), toInt(marca_id, "marca_id"), toInt(tipo_id, "tipo_id"), activo ? 1 : 0]
+      "INSERT INTO productos (nombre,descripcion,precio,precio_oferta,marca_id,tipo_id,activo) VALUES (?,?,?,?,?,?,?)",
+      [nombre, descripcion, Number(precio), toOfferPrice(precio_oferta), toInt(marca_id, "marca_id"), toInt(tipo_id, "tipo_id"), activo ? 1 : 0]
     );
     await invalidateCatalog();
     ok(res, { id: r.insertId });
@@ -74,7 +82,7 @@ export async function createProductBundle(req, res, next) {
   let conn;
   try {
     requiredFields(req.body, ["nombre", "precio", "marca_id", "tipo_id", "variantes"]);
-    const { nombre, descripcion = null, precio, marca_id, tipo_id, activo = 1, variantes } = req.body;
+    const { nombre, descripcion = null, precio, precio_oferta, marca_id, tipo_id, activo = 1, variantes } = req.body;
     if (!Array.isArray(variantes) || !variantes.length) throw httpError(400, "Missing field: variantes");
     for (const v of variantes) {
       requiredFields(v, ["color"]);
@@ -85,8 +93,8 @@ export async function createProductBundle(req, res, next) {
     conn = await pool.getConnection();
     await conn.beginTransaction();
     const [r] = await conn.query(
-      "INSERT INTO productos (nombre,descripcion,precio,marca_id,tipo_id,activo) VALUES (?,?,?,?,?,?)",
-      [nombre, descripcion, Number(precio), toInt(marca_id, "marca_id"), toInt(tipo_id, "tipo_id"), activo ? 1 : 0]
+      "INSERT INTO productos (nombre,descripcion,precio,precio_oferta,marca_id,tipo_id,activo) VALUES (?,?,?,?,?,?,?)",
+      [nombre, descripcion, Number(precio), toOfferPrice(precio_oferta), toInt(marca_id, "marca_id"), toInt(tipo_id, "tipo_id"), activo ? 1 : 0]
     );
     const productId = r.insertId;
     for (const v of variantes) {
@@ -116,10 +124,10 @@ export async function createProductBundle(req, res, next) {
 export async function updateProduct(req, res, next) {
   try {
     const id = toInt(req.params.id, "id"); requiredFields(req.body, ["nombre", "precio", "marca_id", "tipo_id"]);
-    const { nombre, descripcion = null, precio, marca_id, tipo_id, activo = 1 } = req.body;
+    const { nombre, descripcion = null, precio, precio_oferta, marca_id, tipo_id, activo = 1 } = req.body;
     const [r] = await pool.query(
-      "UPDATE productos SET nombre=?,descripcion=?,precio=?,marca_id=?,tipo_id=?,activo=? WHERE id=?",
-      [nombre, descripcion, Number(precio), toInt(marca_id, "marca_id"), toInt(tipo_id, "tipo_id"), activo ? 1 : 0, id]
+      "UPDATE productos SET nombre=?,descripcion=?,precio=?,precio_oferta=?,marca_id=?,tipo_id=?,activo=? WHERE id=?",
+      [nombre, descripcion, Number(precio), toOfferPrice(precio_oferta), toInt(marca_id, "marca_id"), toInt(tipo_id, "tipo_id"), activo ? 1 : 0, id]
     );
     if (!r.affectedRows) throw httpError(404, "Product not found");
     await invalidateCatalog();

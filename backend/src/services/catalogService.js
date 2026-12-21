@@ -35,7 +35,7 @@ export async function getCatalogSnapshot() {
       pool.query("SELECT id, nombre, logo_url, imagen_url FROM marcas ORDER BY nombre"),
       pool.query("SELECT id, nombre FROM tipos ORDER BY nombre"),
       pool.query(
-        `SELECT p.id, p.nombre, p.precio, p.marca_id, m.nombre AS marca_nombre,
+        `SELECT p.id, p.nombre, p.precio, p.precio_oferta, p.marca_id, m.nombre AS marca_nombre,
                 p.tipo_id, t.nombre AS tipo_nombre,
                 (SELECT i.url FROM variantes v JOIN imagenes i ON i.variante_id = v.id
                  WHERE v.producto_id = p.id AND v.activo = 1 ORDER BY v.id, i.orden, i.id LIMIT 1) AS imagen_url,

@@ -35,6 +35,7 @@ CREATE TABLE IF NOT EXISTS productos (
   nombre VARCHAR(150) NOT NULL,
   descripcion TEXT,
   precio DECIMAL(10,2) NOT NULL,
+  precio_oferta DECIMAL(10,2) NULL,
   marca_id INT NOT NULL,
   tipo_id INT NOT NULL,
   activo BOOLEAN NOT NULL DEFAULT TRUE,

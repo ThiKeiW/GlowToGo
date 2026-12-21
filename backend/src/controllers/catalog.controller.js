@@ -55,7 +55,7 @@ export async function listProducts(req, res, next) {
     const total = countRows[0].total;
 
     const sql = `
-      SELECT p.id, p.nombre, p.descripcion, p.precio, p.marca_id, m.nombre AS marca_nombre,
+      SELECT p.id, p.nombre, p.descripcion, p.precio, p.precio_oferta, p.marca_id, m.nombre AS marca_nombre,
              p.tipo_id, t.nombre AS tipo_nombre,
              (SELECT i.url FROM variantes v JOIN imagenes i ON i.variante_id = v.id
               WHERE v.producto_id = p.id AND v.activo = 1 ORDER BY v.id, i.orden, i.id LIMIT 1) AS imagen_url,
@@ -77,7 +77,7 @@ export async function getProduct(req, res, next) {
     const id = Number(req.params.id);
     if (!Number.isInteger(id)) throw httpError(400, "Invalid id");
     const [products] = await pool.query(
-      `SELECT p.id, p.nombre, p.descripcion, p.precio, p.marca_id, m.nombre AS marca_nombre,
+      `SELECT p.id, p.nombre, p.descripcion, p.precio, p.precio_oferta, p.marca_id, m.nombre AS marca_nombre,
               p.tipo_id, t.nombre AS tipo_nombre
        FROM productos p
        JOIN marcas m ON m.id = p.marca_id
