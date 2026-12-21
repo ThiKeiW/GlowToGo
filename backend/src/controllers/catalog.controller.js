@@ -1,6 +1,22 @@
 import { pool } from "../config/db.js";
 import { env } from "../config/env.js";
 import { httpError } from "../middlewares/error.js";
+import { getCatalogVersion, getCatalogSnapshot } from "../services/catalogService.js";
+
+
+export async function catalogVersion(_req, res, next) {
+  try {
+    res.set("Cache-Control", "no-store");
+    res.json({ version: await getCatalogVersion() });
+  } catch (err) { next(err); }
+}
+
+export async function catalogSnapshot(_req, res, next) {
+  try {
+    res.set("Cache-Control", "no-store");
+    res.json(await getCatalogSnapshot());
+  } catch (err) { next(err); }
+}
 
 export async function listBrands(_req, res, next) {
   try {

@@ -18,6 +18,7 @@ adminRouter.delete("/types/:id", admin.deleteType);
 
 adminRouter.get("/products", admin.listProducts);
 adminRouter.post("/products", admin.createProduct);
+adminRouter.post("/products/bundle", admin.createProductBundle);
 adminRouter.put("/products/:id", admin.updateProduct);
 adminRouter.delete("/products/:id", admin.deleteProduct);
 

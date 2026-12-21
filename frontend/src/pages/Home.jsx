@@ -1,16 +1,15 @@
 ﻿import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { api } from "../api/client.js";
+import { useCatalog } from "../context/CatalogContext.jsx";
 
 const placeholder = import.meta.env.VITE_PLACEHOLDER_IMAGE || "/images/product-placeholder.svg";
 
 export default function Home() {
-  const [brands, setBrands] = useState([]);
+  const { catalog } = useCatalog();
+  const brands = catalog?.brands || [];
   const [canPrev, setCanPrev] = useState(false);
   const [canNext, setCanNext] = useState(true);
   const trackRef = useRef(null);
-
-  useEffect(() => { api.get("/brands").then(setBrands).catch(() => setBrands([])); }, []);
 
   useEffect(() => {
     const track = trackRef.current;

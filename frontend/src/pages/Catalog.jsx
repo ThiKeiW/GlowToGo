@@ -1,30 +1,20 @@
-import { useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import { api } from "../api/client.js";
+import { useCatalog } from "../context/CatalogContext.jsx";
 
 const PAGE_SIZE = Number(import.meta.env.VITE_CATALOG_PAGE_SIZE || 12);
 const placeholder = import.meta.env.VITE_PLACEHOLDER_IMAGE || "/images/product-placeholder.svg";
 
+function normalize(value) {
+  return String(value || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+}
+
 export default function Catalog() {
   const [params, setParams] = useSearchParams();
-  const [brands, setBrands] = useState([]);
-  const [types, setTypes] = useState([]);
-  const [data, setData] = useState({ items: [], page: 1, totalPages: 1, total: 0 });
-  const [search, setSearch] = useState(params.get("search") || "");
+  const { catalog, loading } = useCatalog();
+  const search = params.get("search") || "";
   const marcaId = params.get("marcaId") || "";
   const tipoId = params.get("tipoId") || "";
-  const page = Number(params.get("page") || 1);
-
-  useEffect(() => { api.get("/brands").then(setBrands).catch(() => {}); api.get("/types").then(setTypes).catch(() => {}); }, []);
-  useEffect(() => {
-    const q = new URLSearchParams();
-    if (search) q.set("search", search);
-    if (marcaId) q.set("marcaId", marcaId);
-    if (tipoId) q.set("tipoId", tipoId);
-    q.set("page", String(page));
-    q.set("pageSize", String(PAGE_SIZE));
-    api.get(`/products?${q.toString()}`).then(setData).catch(() => setData({ items: [], page: 1, totalPages: 1, total: 0 }));
-  }, [search, marcaId, tipoId, page]);
+  const requestedPage = Number(params.get("page") || 1);
 
   function update(key, value, resetPage = true) {
     const next = new URLSearchParams(params);
@@ -33,11 +23,25 @@ export default function Catalog() {
     setParams(next);
   }
 
+  const products = catalog?.products || [];
+  const brands = catalog?.brands || [];
+  const types = catalog?.types || [];
+  const searchText = normalize(search);
+  const filtered = products.filter((p) => {
+    if (searchText && !normalize(p.nombre).includes(searchText)) return false;
+    if (marcaId && Number(p.marca_id) !== Number(marcaId)) return false;
+    if (tipoId && Number(p.tipo_id) !== Number(tipoId)) return false;
+    return true;
+  });
+  const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+  const page = Math.min(Math.max(1, requestedPage), totalPages);
+  const items = filtered.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
+
   return (
     <main className="page">
       <div className="page-head" />
       <div className="filters">
-        <input placeholder="Buscar producto..." value={search} onChange={(e) => { setSearch(e.target.value); update("search", e.target.value); }} />
+        <input placeholder="Buscar producto..." value={search} onChange={(e) => update("search", e.target.value)} />
         <select value={marcaId} onChange={(e) => update("marcaId", e.target.value)}>
           <option value="">Todas las marcas</option>
           {brands.map((b) => <option key={b.id} value={b.id}>{b.nombre}</option>)}
@@ -47,8 +51,9 @@ export default function Catalog() {
           {types.map((t) => <option key={t.id} value={t.id}>{t.nombre}</option>)}
         </select>
       </div>
+      {loading && <p className="muted">Cargando catalogo...</p>}
       <div className="grid products">
-        {data.items.map((p) => (
+        {items.map((p) => (
           <Link key={p.id} to={`/producto/${p.id}`} className="card product-card">
             <img src={p.imagen_url || placeholder} alt={p.nombre} loading="lazy" onError={(e) => { e.currentTarget.src = placeholder; }} />
             <div className="card-body">
@@ -60,11 +65,11 @@ export default function Catalog() {
           </Link>
         ))}
       </div>
-      {!data.items.length && <p className="muted">No se encontraron productos.</p>}
+      {!loading && !items.length && <p className="muted">No se encontraron productos.</p>}
       <div className="pager">
         <button disabled={page <= 1} onClick={() => update("page", String(page - 1), false)}>Anterior</button>
-        <span>Pagina {page} de {data.totalPages || 1}</span>
-        <button disabled={page >= (data.totalPages || 1)} onClick={() => update("page", String(page + 1), false)}>Siguiente</button>
+        <span>Pagina {page} de {totalPages}</span>
+        <button disabled={page >= totalPages} onClick={() => update("page", String(page + 1), false)}>Siguiente</button>
       </div>
     </main>
   );

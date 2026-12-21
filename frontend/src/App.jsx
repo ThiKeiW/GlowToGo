@@ -7,20 +7,23 @@ import Admin from "./pages/Admin.jsx";
 import WhatsAppButton from "./components/WhatsAppButton.jsx";
 import Navbar from "./components/Navbar.jsx";
 import { AdminAuthProvider } from "./context/AdminAuthContext.jsx";
+import { CatalogProvider } from "./context/CatalogContext.jsx";
 
 export default function App() {
   return (
     <AdminAuthProvider>
-      <Navbar />
-      <Routes>
-        <Route path="/" element={<Home />} />
-        <Route path="/catalogo" element={<Catalog />} />
-        <Route path="/producto/:id" element={<ProductDetail />} />
-        <Route path="/admin/login" element={<AdminLogin />} />
-        <Route path="/admin" element={<Admin />} />
-        <Route path="*" element={<Navigate to="/" replace />} />
-      </Routes>
-      <WhatsAppButton />
+      <CatalogProvider>
+        <Navbar />
+        <Routes>
+          <Route path="/" element={<Home />} />
+          <Route path="/catalogo" element={<Catalog />} />
+          <Route path="/producto/:id" element={<ProductDetail />} />
+          <Route path="/admin/login" element={<AdminLogin />} />
+          <Route path="/admin" element={<Admin />} />
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Routes>
+        <WhatsAppButton />
+      </CatalogProvider>
     </AdminAuthProvider>
   );
 }

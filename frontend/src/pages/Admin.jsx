@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Navigate } from "react-router-dom";
 import { useAdminAuth } from "../context/AdminAuthContext.jsx";
+import { useCatalog } from "../context/CatalogContext.jsx";
 import { api } from "../api/client.js";
 
 const emptyProduct = { nombre: "", descripcion: "", precio: "", marca_id: "", tipo_id: "", activo: 1 };
@@ -20,6 +21,7 @@ function Modal({ title, children, onClose }) {
 
 export default function Admin() {
   const { admin, loading, logout } = useAdminAuth();
+  const { invalidate } = useCatalog();
   const [tab, setTab] = useState("productos");
   const [brands, setBrands] = useState([]);
   const [types, setTypes] = useState([]);
@@ -62,15 +64,15 @@ export default function Admin() {
       if (editingId) {
         await api.put(`/admin/products/${editingId}`, payload);
         await Promise.all(variants.map((v) => saveVariantUpdate(v)));
+        await invalidate();
         await loadAll();
         resetForm();
         setMsg("Producto actualizado.");
       } else {
-        const r = await api.post("/admin/products", payload);
-        const vr = await api.post(`/admin/products/${r.id}/variants`, { color: variantForm.color || "Unico", disponible: Number(variantForm.disponible), activo: 1 });
-        if (variantForm.imageUrl.trim()) {
-          await api.post(`/admin/variants/${vr.id}/images`, { url: variantForm.imageUrl.trim(), orden: 0 });
-        }
+        const variant = { color: variantForm.color || "Unico", disponible: Number(variantForm.disponible), activo: 1, imagenes: [] };
+        if (variantForm.imageUrl.trim()) variant.imagenes.push({ url: variantForm.imageUrl.trim(), orden: 0 });
+        await api.post("/admin/products/bundle", { ...payload, variantes: [variant] });
+        await invalidate();
         await loadAll();
         resetForm();
         setMsg("Producto creado.");
@@ -92,6 +94,7 @@ export default function Admin() {
       message: `Se eliminara "${p.nombre}" y sus variantes/imagenes. Esta accion no se puede deshacer.`,
       action: async () => {
         await api.del(`/admin/products/${p.id}`);
+        await invalidate();
         if (editingId === p.id) resetForm();
         await loadAll();
         setMsg("Producto eliminado.");
@@ -103,6 +106,7 @@ export default function Admin() {
     e.preventDefault(); if (!editingId) return;
     try {
       await api.post(`/admin/products/${editingId}/variants`, { color: variantForm.color || "Unico", disponible: Number(variantForm.disponible), activo: 1 });
+      await invalidate();
       setVariantForm(emptyVariant);
       await loadVariants(editingId);
     } catch (err) { setMsg(err.message); }
@@ -112,7 +116,7 @@ export default function Admin() {
     setConfirmState({
       title: "Eliminar variante",
       message: `Se eliminara la variante "${v.color}". Esta accion no se puede deshacer.`,
-      action: async () => { await api.del(`/admin/variants/${v.id}`); await loadVariants(editingId); setMsg("Variante eliminada."); },
+      action: async () => { await api.del(`/admin/variants/${v.id}`); await invalidate(); await loadVariants(editingId); setMsg("Variante eliminada."); },
     });
   }
 
@@ -125,6 +129,7 @@ export default function Admin() {
     e.preventDefault();
     try {
       await api.post(`/admin/variants/${imageModal.variantId}/images`, { url: imageUrl.trim(), orden: 0 });
+      await invalidate();
       setImageModal(null); setImageUrl("");
       await loadVariants(editingId);
     } catch (err) { setMsg(err.message); }
@@ -134,7 +139,7 @@ export default function Admin() {
     setConfirmState({
       title: "Eliminar imagen",
       message: "Se eliminara esta imagen de la variante.",
-      action: async () => { await api.del(`/admin/images/${img.id}`); await loadVariants(editingId); },
+      action: async () => { await api.del(`/admin/images/${img.id}`); await invalidate(); await loadVariants(editingId); },
     });
   }
 
@@ -150,6 +155,7 @@ export default function Admin() {
       const payload = { ...brandForm, nombre: brandForm.nombre.trim() };
       if (editingBrandId) await api.put(`/admin/brands/${editingBrandId}`, payload);
       else await api.post("/admin/brands", payload);
+      await invalidate();
       const wasEditing = editingBrandId;
       resetBrandForm();
       await loadAll();
@@ -162,6 +168,7 @@ export default function Admin() {
       message: `Se eliminara "${b.nombre}". Si tiene productos asociados no se podra eliminar.`,
       action: async () => {
         await api.del(`/admin/brands/${b.id}`);
+        await invalidate();
         if (editingBrandId === b.id) resetBrandForm();
         await loadAll();
         setMsg("Marca eliminada.");
@@ -177,6 +184,7 @@ export default function Admin() {
       const payload = { nombre: typeName.trim() };
       if (editingTypeId) await api.put(`/admin/types/${editingTypeId}`, payload);
       else await api.post("/admin/types", payload);
+      await invalidate();
       const wasEditing = editingTypeId;
       resetTypeForm();
       await loadAll();
@@ -189,6 +197,7 @@ export default function Admin() {
       message: `Se eliminara "${t.nombre}". Si tiene productos asociados no se podra eliminar.`,
       action: async () => {
         await api.del(`/admin/types/${t.id}`);
+        await invalidate();
         if (editingTypeId === t.id) resetTypeForm();
         await loadAll();
         setMsg("Tipo eliminado.");
