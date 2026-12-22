@@ -1,4 +1,5 @@
-import { Link, useSearchParams } from "react-router-dom";
+import { useEffect, useRef } from "react";
+import { Link, useLocation, useSearchParams } from "react-router-dom";
 import { useCatalog } from "../context/CatalogContext.jsx";
 
 const PAGE_SIZE = Number(import.meta.env.VITE_CATALOG_PAGE_SIZE || 12);
@@ -10,7 +11,9 @@ function normalize(value) {
 
 export default function Catalog() {
   const [params, setParams] = useSearchParams();
+  const location = useLocation();
   const { catalog, loading } = useCatalog();
+  const restored = useRef(false);
   const search = params.get("search") || "";
   const marcaId = params.get("marcaId") || "";
   const tipoId = params.get("tipoId") || "";
@@ -37,6 +40,14 @@ export default function Catalog() {
   const page = Math.min(Math.max(1, requestedPage), totalPages);
   const items = filtered.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
 
+  useEffect(() => {
+    const scrollY = location.state?.scrollY;
+    if (!restored.current && !loading && scrollY) {
+      restored.current = true;
+      window.scrollTo(0, scrollY);
+    }
+  }, [loading, location.state]);
+
   return (
     <main className="page">
       <div className="page-head" />
@@ -54,7 +65,12 @@ export default function Catalog() {
       {loading && <p className="muted">Cargando catalogo...</p>}
       <div className="grid products">
         {items.map((p) => (
-          <Link key={p.id} to={`/producto/${p.id}`} className="card product-card">
+          <Link
+            key={p.id}
+            to={`/producto/${p.id}`}
+            state={{ from: `${location.pathname}${location.search}`, scrollY: window.scrollY }}
+            className="card product-card"
+          >
             <img src={p.imagen_url || placeholder} alt={p.nombre} loading="lazy" onError={(e) => { e.currentTarget.src = placeholder; }} />
             <div className="card-body">
               <p className="muted small">{p.marca_nombre} · {p.tipo_nombre}</p>

@@ -1,11 +1,13 @@
 import { useEffect, useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { Link, useLocation, useParams } from "react-router-dom";
 import { api } from "../api/client.js";
 
 const placeholder = import.meta.env.VITE_PLACEHOLDER_IMAGE || "/images/product-placeholder.svg";
 
 export default function ProductDetail() {
   const { id } = useParams();
+  const location = useLocation();
+  const backTo = location.state?.from || "/catalogo";
   const [product, setProduct] = useState(null);
   const [selected, setSelected] = useState(null);
   const [selectedImage, setSelectedImage] = useState(0);
@@ -13,11 +15,17 @@ export default function ProductDetail() {
 
   useEffect(() => {
     api.get(`/products/${id}`)
-      .then((p) => { setProduct(p); setSelected(p.variantes?.[0]?.id || null); setSelectedImage(0); })
+      .then((p) => {
+        const variants = p.variantes || [];
+        const firstAvailable = variants.find((v) => Number(v.disponible) === 1);
+        setProduct(p);
+        setSelected((firstAvailable || variants[0])?.id || null);
+        setSelectedImage(0);
+      })
       .catch((e) => setError(e.message));
   }, [id]);
 
-  if (error) return <main className="page"><p className="error">{error}</p><Link to="/catalogo">Volver</Link></main>;
+  if (error) return <main className="page"><p className="error">{error}</p><Link to={backTo} state={{ scrollY: location.state?.scrollY }}>Volver</Link></main>;
   if (!product) return <main className="page"><p>Cargando...</p></main>;
 
   const variant = product.variantes?.find((v) => v.id === selected) || product.variantes?.[0];
@@ -27,7 +35,7 @@ export default function ProductDetail() {
 
   return (
     <main className="page">
-      <p className="eyebrow"><Link to="/catalogo">Volver al catalogo</Link></p>
+      <p className="eyebrow"><Link to={backTo} state={{ scrollY: location.state?.scrollY }}>Volver al catalogo</Link></p>
       <div className="detail">
         <div className="gallery">
           <img className="main-img" src={main} alt={product.nombre} onError={(e) => { e.currentTarget.src = placeholder; }} />
@@ -62,7 +70,11 @@ export default function ProductDetail() {
               <p className="label">Color / variante</p>
               <div className="variant-list">
                 {product.variantes.map((v) => (
-                  <button key={v.id} className={`chip ${v.id === selected ? "active" : ""}`} onClick={() => { setSelected(v.id); setSelectedImage(0); }}>
+                  <button
+                    key={v.id}
+                    className={`chip ${v.id === selected ? "active" : ""} ${Number(v.disponible) === 1 ? "" : "unavailable"}`}
+                    onClick={() => { setSelected(v.id); setSelectedImage(0); }}
+                  >
                     {v.color}
                   </button>
                 ))}

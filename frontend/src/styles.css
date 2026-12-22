@@ -29,6 +29,8 @@ textarea{min-height:90px;resize:vertical}
 .variant-list{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 14px}
 .chip{padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:#fff;cursor:pointer}
 .chip.active{background:var(--rose);color:#fff;border-color:var(--rose)}
+.chip.unavailable{background:#f1ebea;color:var(--muted);border-color:#dfd2d1;text-decoration:line-through}
+.chip.active.unavailable{background:var(--muted);color:#fff;border-color:var(--muted);text-decoration:line-through}
 .availability{font-weight:700}.error{color:var(--danger)} .notice{background:#f9f1f2;border:1px solid var(--line);padding:10px 12px;border-radius:10px}
 .wa-float{position:fixed;right:24px;bottom:24px;width:56px;height:56px;border-radius:50%;background:#25a366;color:#fff;display:flex;align-items:center;justify-content:center;padding:0;line-height:0;box-shadow:0 8px 24px rgba(0,0,0,.18);z-index:60}
 .wa-float:hover{background:#1e8f59;color:#fff}
