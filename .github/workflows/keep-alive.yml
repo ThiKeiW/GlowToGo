@@ -1,0 +1,23 @@
+name: Keep GlowToGo API warm
+
+on:
+  schedule:
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: glowtogo-keep-alive
+  cancel-in-progress: true
+
+jobs:
+  ping:
+    name: Ping API health
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Request /api/health
+        env:
+          HEALTH_URL: ${{ vars.API_HEALTH_URL || 'https://glowtogo-api-f678b3.azurewebsites.net/api/health' }}
+        run: curl -fsS --max-time 20 "$HEALTH_URL"

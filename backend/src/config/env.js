@@ -88,4 +88,6 @@ export const env = {
   whatsappDefaultMessage: optional("WHATSAPP_DEFAULT_MESSAGE", ""),
   catalogPageSize: positiveNumber("CATALOG_PAGE_SIZE", "12"),
   maxImagesPerVariant: positiveNumber("MAX_IMAGES_PER_VARIANT", "5"),
+  apiRateLimitMax: positiveNumber("API_RATE_LIMIT_MAX", "240"),
+  apiRateLimitWindowMinutes: positiveNumber("API_RATE_LIMIT_WINDOW_MINUTES", "15"),
 };
