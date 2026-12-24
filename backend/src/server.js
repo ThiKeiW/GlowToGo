@@ -9,14 +9,16 @@ const app = createApp();
 
 
 async function start() {
-  await pool.query("SELECT 1");
-  await getCatalogSnapshot().catch(() => {});
   app.listen(port, () => {
     console.log(`GlowToGo API listening on port ${port}`);
   });
+
+  try {
+    await pool.query("SELECT 1");
+    await getCatalogSnapshot().catch(() => {});
+  } catch (err) {
+    console.error("DB prewarm failed:", err.message);
+  }
 }
 
-start().catch((err) => {
-  console.error("Failed to start server:", err.message);
-  process.exit(1);
-});
+start();
